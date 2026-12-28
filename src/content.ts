@@ -2,7 +2,7 @@
 
 export const PROFILE = {
   name: 'Akshat Mishra',
-  role: 'Forward Deployed Engineer',
+  role: 'Software Engineer',
   place: 'Indore, India',
   timeZone: 'Asia/Kolkata',
   email: '09akshatmishra@gmail.com',
@@ -10,10 +10,51 @@ export const PROFILE = {
   github: 'https://github.com/Cryptid09',
   linkedin: 'https://www.linkedin.com/in/akshat-mishra-947973289/',
   headline: 'I set up camp where the problem is.',
-  intro: 'I’m Akshat, a Forward Deployed Engineer. I build and deploy software that solves problems where they happen.',
+  intro: 'I’m Akshat, a software engineer. I build and deploy software that solves problems where they happen.',
 };
 
-export type StopArt = 'papers' | 'notes' | 'forge' | 'trace' | 'road';
+export interface Job {
+  title: string;
+  place: string;
+  dates: string;
+  points: string[];
+  /** Current roles get the lit camp. */
+  current?: boolean;
+}
+
+export const JOBS: Job[] = [
+  {
+    title: 'Software Engineer Intern',
+    place: 'Oppex',
+    dates: 'Aug 2026 to present',
+    points: [
+      'Oppex is an incident management and on-call platform. I built the health checks for its public status page, covering sign-in, the mobile app, notifications and incoming alerts.',
+      'I also built the tools that let AI assistants manage on-call schedules, services and escalation policies. Risky changes need a person to confirm them first.',
+    ],
+    current: true,
+  },
+  {
+    title: 'Intern',
+    place: 'enerzyAI',
+    dates: 'Sept 2025 to Feb 2026',
+    points: ['I worked on lending software, replacing manual document checks with automated e-KYC. I also added automated tests and a CI pipeline to make releases safer.'],
+  },
+  {
+    title: 'Co-founder',
+    place: 'BuildMyNotes',
+    dates: 'Started Apr 2025',
+    points: ['We launched our study tool at Scaler School of Technology to help students revise faster. At peak exam time it had 272 daily users.'],
+  },
+  {
+    title: 'Vice President',
+    place: 'Abhyudaya Coding Club',
+    dates: 'Aug 2024 to present',
+    points: ['I mentor students in full-stack development and organise workshops, hackathons and programming contests.'],
+    current: true,
+  },
+];
+
+export type StopArt = 'case' | 'papers' | 'notes' | 'forge' | 'trace' | 'road';
 
 export interface Stop {
   art: StopArt;
@@ -27,10 +68,18 @@ export interface Stop {
 
 export const STOPS: Stop[] = [
   {
+    art: 'case',
+    title: 'Abhedya-Chakra',
+    context: 'Best Social Impact award, Void Hacks 8.0',
+    body: 'It helps cyber-fraud investigators follow stolen money from a victim’s account, through the mule accounts, to where it was cashed out. Then it writes up the case documents. Our team built it to run fully offline, because the data is evidence.',
+    fact: { figure: '2 million', label: 'transactions loaded in under 15 seconds' },
+    stack: 'Python, FastAPI, DuckDB, Polars, React, Cytoscape',
+  },
+  {
     art: 'papers',
     title: 'Loan disbursement and e-KYC',
     context: 'enerzyAI internship, Sept 2025 to Feb 2026',
-    body: 'I built and deployed a loan disbursement system that replaced manual document checks with a Digio-powered e-KYC flow. I also added automated tests and a GitHub Actions pipeline.',
+    body: 'I built and deployed a loan disbursement system that replaced manual document checks with a Digio-powered e-KYC flow.',
     fact: { figure: '~40%', label: 'less manual verification time, projected' },
     stack: 'Go, TypeScript, Clerk, Digio, GitHub Actions',
   },
@@ -38,7 +87,7 @@ export const STOPS: Stop[] = [
     art: 'notes',
     title: 'BuildMyNotes',
     context: 'AI notes for students who find it hard to stay focused',
-    body: 'It turns lecture videos and transcripts into structured notes and quizzes. Students spend 73 minutes in an average session and have generated more than 1,800 sets of notes.',
+    body: 'It turns lecture videos and transcripts into structured notes and quizzes. Students have generated more than 1,800 sets of notes, and during exams the average session lasted 73 minutes.',
     fact: { figure: '750+', label: 'sign-ups, 348+ of them active' },
     stack: 'React, Express, MongoDB, RabbitMQ, Deepgram, FFmpeg, Azure',
     link: { label: 'Visit buildmynotes.com', href: 'https://buildmynotes.com/' },
@@ -99,12 +148,11 @@ export const KIT = [
 export const ABOUT = {
   body: [
     'I’m studying Computer Science at Shri Vaishnav Vidyapeeth Vishwavidyalaya in Indore, specialising in information and cybersecurity. I graduate in October 2027.',
-    'I’m also Vice President of the Abhyudaya Coding Club. I mentor students in full-stack development and organise workshops, hackathons and programming contests.',
   ],
   hackathons: [
+    { name: 'Void Hacks 8.0, Indore', when: '2026', what: 'Won Best Social Impact for Abhedya-Chakra' },
     { name: 'Bharat AI-SoC Student Challenge', when: '2026', what: 'Road damage detection on a Raspberry Pi' },
     { name: 'Void Hacks 6.0, Indore', when: '2024', what: 'Student internship management system' },
     { name: 'Hack’Ndore, Indore', when: '2024', what: 'Asset management for the Municipal Corporation' },
-    { name: '0xPPL AlgoBee II, Bangalore', when: '2024', what: 'Competitive programming' },
   ],
 };

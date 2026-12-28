@@ -3,6 +3,23 @@ import { hatchOval } from './hatch';
 import { Ink } from './Ink';
 
 const ART = {
+  case: (
+    <>
+      <Ink w={2.2} d={hatchOval(204, 264, 154, 15, 8)} />
+      <Ink fill="sun" d="M62 74L70 56L142 52L154 68L322 62L330 246L72 256Z" />
+      <Ink fill="paper" d="M92 38L292 30L300 214L100 222Z" />
+      <Ink w={3.4} d="M130 128L176 82M130 128L180 166M190 80L242 100M194 168L244 146M250 108L252 138" />
+      <Ink w={3.4} fill="ember" d="M122 114C132 114 138 120 138 128C138 138 130 144 122 144C112 144 106 136 106 128C106 120 112 114 122 114Z" />
+      <Ink w={3.4} fill="paper" d="M184 66C192 66 198 72 198 78C198 88 192 92 184 92C176 92 170 86 170 78C170 72 176 66 184 66ZM186 154C194 154 200 160 200 168C200 176 194 182 186 182C178 182 172 176 172 168C172 160 178 154 186 154Z" />
+      <Ink w={3.4} fill="paper" d="M250 86C258 86 264 92 264 98C264 106 258 112 250 112C242 112 236 106 236 98C236 92 242 86 250 86Z" />
+      <Ink w={3.4} fill="ink" d="M254 134C262 134 268 140 268 146C268 154 262 160 254 160C246 160 240 154 240 146C240 140 246 134 254 134Z" />
+      <Ink w={3} d="M112 54L166 52M112 200L190 197" />
+      <Ink fill="ember" d="M306 212L294 266L312 254L324 270L332 216ZM330 216L342 270L352 254L370 262L352 208Z" />
+      <Ink fill="sun" d="M330 144L342 154L358 150L364 166L378 174L372 190L376 206L360 212L350 226L334 220L318 226L308 212L292 206L296 190L290 174L304 166L310 150L322 154Z" />
+      <Ink w={3.4} fill="paper" d="M334 162C348 162 358 172 358 186C358 200 348 210 334 210C320 210 310 200 310 186C310 172 320 162 334 162Z" />
+      <Ink w={4} d="M322 186L331 196L347 176" />
+    </>
+  ),
   papers: (
     <>
       <Ink w={2.2} d={hatchOval(200, 262, 150, 16, 8)} />
@@ -85,6 +102,22 @@ export function StopArt({ kind }: { kind: Kind }) {
   return (
     <svg className="drawing stop-art" viewBox="30 0 360 290" aria-hidden="true">
       {ART[kind]}
+    </svg>
+  );
+}
+
+/** A small tent for each job. Current roles have the lights on and a fire going. */
+export function JobCamp({ current }: { current?: boolean }) {
+  return (
+    <svg className="drawing job-camp" viewBox="0 0 130 90" aria-hidden="true">
+      <Ink w={3.4} fill={current ? 'sun' : 'paper'} d="M12 78L50 18L90 78Z" />
+      <Ink w={3} fill={current ? 'ink' : 'paper'} d="M50 22L38 78L64 78Z" />
+      <Ink w={3.4} d="M44 10L50 18L57 10M4 78L126 78" />
+      {current ? (
+        <Ink w={3} fill="ember" d="M108 76C96 76 94 64 101 56C103 61 106 61 107 54C116 60 122 76 108 76Z" />
+      ) : (
+        <Ink w={3} d="M100 76L118 70M100 70L118 76" />
+      )}
     </svg>
   );
 }

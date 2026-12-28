@@ -247,8 +247,37 @@ a { color: inherit; }
 @keyframes wave { 50% { opacity: 1; } }
 @keyframes strike { from { transform: rotate(9deg); } to { transform: rotate(-4deg); } }
 
+/* Experience */
+.jobs { margin-top: clamp(28px, 4vw, 56px); }
+.job {
+  position: relative;
+  display: grid;
+  grid-template-columns: 11.5em 130px minmax(0, 38em);
+  gap: clamp(20px, 3vw, 48px);
+  padding-bottom: clamp(36px, 4.4vw, 60px);
+  h3 { font: 900 clamp(32px, 3.2vw, 46px)/1.02 var(--display); }
+}
+.job-dates { padding-top: .55em; color: var(--soft); }
+.job-title { font-weight: 700; }
+.job-copy p + p { margin-top: 12px; }
+.job-camp { width: 130px; }
+
+/* The same dashed route as the field log, running from camp to camp. */
+.job-marker {
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    left: calc(38.5% - 2px);
+    top: 100px;
+    bottom: calc(-1 * clamp(36px, 4.4vw, 60px) + 4px);
+    border-left: 4px dotted var(--rule);
+  }
+}
+.job:last-child { padding-bottom: 0; .job-marker::after { display: none; } }
+
 /* Field log */
-.log, .kit, .about { max-width: 1480px; margin: 0 auto; padding: clamp(72px, 10vw, 136px) var(--gutter) 0; }
+.experience, .log, .kit, .about { max-width: 1480px; margin: 0 auto; padding: clamp(72px, 10vw, 136px) var(--gutter) 0; }
 
 .stops { margin-top: clamp(28px, 4vw, 56px); }
 
@@ -360,6 +389,11 @@ a { color: inherit; }
   .hero-copy { width: auto; padding: 14px var(--gutter) 0; h1 { font-size: clamp(46px, 14vw, 76px); } }
   .hero-links { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 14px; pointer-events: auto; a { padding: 8px 0; } }
   .camp { position: static; flex: 1 1 auto; height: auto; min-height: 96vw; margin-top: 12px; }
+  .job { grid-template-columns: 84px 1fr; gap: 0 18px; }
+  .job-marker { grid-row: 1 / span 2; &::after { top: 70px; } }
+  .job-camp { width: 84px; }
+  .job-dates { grid-column: 2; padding: 0; }
+  .job-copy { grid-column: 2; }
   .stop, .kit, .about, .smaller { grid-template-columns: 1fr; }
   .stop { gap: 12px; padding: 30px 0; }
   .stop:nth-child(even) .stop-picture { order: 0; }

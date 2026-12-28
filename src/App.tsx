@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camp, type Prop } from './art/Camp';
-import { Backpack, NightCamp, StopArt } from './art/StopArt';
-import { ABOUT, KIT, PROFILE, SMALLER, STOPS } from './content';
+import { Backpack, JobCamp, NightCamp, StopArt } from './art/StopArt';
+import { ABOUT, JOBS, KIT, PROFILE, SMALLER, STOPS } from './content';
 import { startBoil } from './lib/boil';
 
 const LINES: Record<Prop, string> = {
@@ -115,6 +115,7 @@ export default function App() {
         <a className="bar-name" href="#top">{PROFILE.name}</a>
         <p className="bar-place">{PROFILE.place}, {time}</p>
         <nav aria-label="Main">
+          <a href="#experience">Experience</a>
           <a href="#work">Field log</a>
           <a href="#kit">Kit</a>
           <a href="#about">About</a>
@@ -129,6 +130,7 @@ export default function App() {
             <h1>{PROFILE.headline}</h1>
             <p>{PROFILE.intro}</p>
             <nav className="hero-links" aria-label="Sections">
+              <a className="link" href="#experience">Experience</a>
               <a className="link" href="#work">Field log</a>
               <a className="link" href="#kit">Kit</a>
               <a className="link" href="#about">About</a>
@@ -145,6 +147,23 @@ export default function App() {
             onPoint={setPointed}
             onUse={use}
           />
+        </section>
+
+        <section className="experience" id="experience">
+          <h2>Where I’ve camped</h2>
+          <ol className="jobs">
+            {JOBS.map((job) => (
+              <li className="job" key={job.place}>
+                <p className="job-dates">{job.dates}</p>
+                <div className="job-marker"><JobCamp current={job.current} /></div>
+                <div className="job-copy">
+                  <h3>{job.place}</h3>
+                  <p className="job-title">{job.title}</p>
+                  {job.points.map((point) => <p key={point}>{point}</p>)}
+                </div>
+              </li>
+            ))}
+          </ol>
         </section>
 
         <section className="log" id="work">
