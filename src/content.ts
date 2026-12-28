@@ -48,9 +48,8 @@ export const JOBS: Job[] = [
   {
     title: 'Vice President',
     place: 'Abhyudaya Coding Club',
-    dates: 'Aug 2024 to present',
-    points: ['I mentor students in full-stack development and organise workshops, hackathons and programming contests.'],
-    current: true,
+    dates: 'Aug 2024 to July 2026',
+    points: ['I mentored students in full-stack development and organised workshops, hackathons and programming contests.'],
   },
 ];
 
