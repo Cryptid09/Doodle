@@ -1,4 +1,4 @@
-import type { StopArt as Kind } from '../content';
+import type { StopArt as Kind } from '../../data/content';
 import { hatchOval } from './hatch';
 import { Ink } from './Ink';
 
@@ -145,6 +145,44 @@ export function Backpack() {
       <Ink w={4} d="M178 52C178 24 224 24 224 50" />
       <Ink w={3} d="M136 136L146 150M150 130L160 144M256 128L250 144" />
     </svg>
+  );
+}
+
+export function ContactGuide({ note }: { note?: string }) {
+  return (
+    <div className="contact-guide">
+      {note && <p className="guide-note" aria-hidden="true">{note}</p>}
+      <svg className="drawing guide-svg" viewBox="0 0 250 220" aria-hidden="true">
+        <g className="guide-body">
+          {/* Back right arm pointing up-right toward the contact links */}
+          <g className="guide-arm guide-arm-right">
+            <Ink w={5.8} d="M158 184C180 182 194 162 205 141" />
+            <Ink w={3} fill="ink" d="M198 147C208 153 215 142 206 134Z" />
+            <Ink w={5.5} d="M204 140L222 119" />
+          </g>
+
+          {/* Rounded doodle body with open bottom */}
+          <Ink
+            w={6.2}
+            fill="paper"
+            d="M48 214C48 154 60 104 104 88C136 76 176 88 196 114C208 130 204 144 184 148C168 152 152 152 142 152C156 174 166 194 174 214"
+          />
+
+          {/* Gentle mouth line */}
+          <Ink w={5.2} d="M114 145C136 149 162 151 184 148" />
+
+          {/* Peaceful closed eyes */}
+          <Ink w={4.4} d="M138 133C142 140 150 140 154 133M162 134C166 141 174 141 178 134" />
+
+          {/* Front left arm overlapping body, pointing up-right */}
+          <g className="guide-arm guide-arm-left">
+            <Ink w={5.8} d="M94 188L140 68" />
+            <Ink w={3} fill="ink" d="M133 83C144 87 149 75 139 68Z" />
+            <Ink w={5.5} d="M139 70L152 46" />
+          </g>
+        </g>
+      </svg>
+    </div>
   );
 }
 

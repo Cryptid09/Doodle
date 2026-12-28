@@ -155,3 +155,68 @@ export const ABOUT = {
     { name: 'Hack’Ndore, Indore', when: '2024', what: 'Asset management for the Municipal Corporation' },
   ],
 };
+
+export const ABOUT_PAGE = {
+  badge: 'THE LORE · INDORE, INDIA',
+  name: 'Lord Akshat Mishra',
+  intro:
+    'Certified builder, part-time chaos coordinator, full-time shipper. I turn caffeine, questionable sleep schedules, and big ideas into real software that actually slaps — no cap.',
+  vitals: [
+    { label: 'Title', value: 'Lord Akshat Mishra' },
+    { label: 'Class', value: 'Software Engineer · CS & Cybersecurity' },
+    { label: 'Spawn point', value: 'Indore, MP (SVVV ’27)' },
+    { label: 'Current quest', value: 'Oppex · BuildMyNotes' },
+    { label: 'Love life', value: 'Scouting Mrs. Mishra (no situationships)' },
+  ],
+  education: {
+    heading: 'The academic arc',
+    school: 'Shri Vaishnav Vidyapeeth Vishwavidyalaya, Indore',
+    degree: 'B.Tech Computer Science (Information & Cybersecurity)',
+    dates: 'Aug 2023 – Oct 2027',
+    note: 'Specialization in Cybersecurity in collaboration with National Cyber Safety and Security Standards (NCSSS).',
+    club: 'Also served as Vice President of Abhyudaya Coding Club (Aug 2024 – July 2026), mentoring devs and running workshops, hackathons, and coding contests.',
+  },
+  work: {
+    heading: 'What I actually do',
+    body: [
+      'Right now I’m a Software Engineer Intern at Oppex, building health checks for status pages and Java MCP tools so AI assistants can safely handle on-call schedules (with humans still holding the approve button).',
+      'Before that I interned at enerzyAI building Go + TypeScript loan disbursement and e-KYC automation, and co-founded BuildMyNotes — an AI study tool that crossed 750+ sign-ups and 348+ active users. My team also bagged Best Social Impact at Void Hacks 8.0 for Abhedya-Chakra, an offline fraud-tracing platform.',
+    ],
+    likesLabel: 'Lives rent-free in my head',
+    likes: [
+      'Late-night shipping',
+      'System design & backend lore',
+      'Cybersecurity rabbit holes',
+      'Edge AI & Raspberry Pi',
+      'Hackathon chaos',
+      'Mentoring builders',
+      'Headphones-on lo-fi mode',
+      'Chai & coffee supremacy',
+      'Unhinged memes & banter',
+      'Building things that matter',
+    ],
+  },
+  romance: {
+    badge: 'PLOT TWIST · SERIOUSLY FUNNY INQUIRIES ONLY',
+    heading: 'Not looking for a girlfriend. Looking for a bride.',
+    intro:
+      'Skip the talking stage. Skip the 3-month situationship. Skip the “let’s see where this goes” energy. Lord Akshat Mishra is strictly in his endgame era — looking for a girl who’s down to stay forever, aka the future Mrs. Mishra. 😂',
+    visionTitle: 'The vision: forever era',
+    visionBody:
+      'I’m built for the long game. Someone who feels like home base after a wild day, laughs at my terrible jokes, celebrates the big launches, survives the debugging meltdowns, and stays ten toes down for the whole plot.',
+    specTitle: 'Mrs. Mishra spec sheet (vibe check)',
+    specs: [
+      { label: 'Loyalty', value: 'Stays through the lag, the crashes, and the glow-up. Zero ghosting in prod.' },
+      { label: 'Energy', value: 'Soft heart, main-character aura, high-tier banter, zero unnecessary drama.' },
+      { label: 'Playlist', value: 'Passes the shared-headphones test. Late-night drives & calm talks mandatory.' },
+      { label: 'Support', value: 'Cheers loud on launch day, brings chai when Docker refuses to cooperate.' },
+      { label: 'Ambition', value: 'Big dreams, grounded soul, ready to co-found a whole household together.' },
+      { label: 'Humor', value: 'Finds my jokes funny even when they’re aggressively mid.' },
+    ],
+    endgameTitle: 'The endgame: 4 kids & zero chill',
+    endgameFigure: '4',
+    endgameLabel: 'future kids — the official Lord Akshat starting squad.',
+    endgameBody:
+      'Picture winter walks, matching jackets, cozy inside jokes, Sunday chaos, and a house full of laughter with 4 little Mishras running around (definitely teaching them Git before kindergarten). If you’re wife-material energy with a forever mindset, respectful vibes only — the inbox is technically open. 👀',
+  },
+};

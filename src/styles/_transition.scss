@@ -1,0 +1,31 @@
+/* Zenora UI multi-column page transition curtain */
+.pt-root {
+  position: relative;
+  min-height: 100svh;
+}
+
+.pt-content {
+  min-height: 100svh;
+}
+
+.pt-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  pointer-events: none;
+}
+
+.pt-col {
+  flex: 1 1 0%;
+  height: 100%;
+  background: var(--pt-accent, var(--card));
+  border-top: 2px solid color-mix(in srgb, var(--pt-text, var(--ink)) 18%, transparent);
+  transform: translateY(100%);
+  will-change: transform;
+}
+
+/* Subtle paper seam between adjacent columns */
+.pt-col + .pt-col {
+  border-left: 1px solid color-mix(in srgb, var(--pt-text, var(--ink)) 12%, transparent);
+}
