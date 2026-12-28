@@ -32,8 +32,33 @@ const FIELDS = Array.from({ length: FRAMES }, (_, i) => ({ x: makeNoise(11 + i *
 
 const cache = new Map<string, string[]>();
 
-function wobble(d: string, unit: number): string[] {
-  const key = `${unit}|${d}`;
+/** Distances along a stroke to sample. Crisp strokes also hit every authored point, so tips stay sharp. */
+function stopsAlong(part: string, probe: SVGPathElement, unit: number, crisp: boolean): number[] {
+  const length = probe.getTotalLength();
+  const step = (crisp ? STEP / 3 : STEP) * unit;
+  const marks = [0, length];
+  if (crisp) {
+    const prefix = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    let d = '';
+    for (const command of part.match(/[A-Y][^A-Z]*/g) ?? []) {
+      d += command;
+      prefix.setAttribute('d', d);
+      marks.push(prefix.getTotalLength());
+    }
+  }
+  marks.sort((a, b) => a - b);
+  const stops = [0];
+  for (let m = 1; m < marks.length; m++) {
+    const gap = marks[m] - marks[m - 1];
+    if (gap < 0.01) continue;
+    const count = Math.max(crisp ? 1 : 2, Math.ceil(gap / step));
+    for (let i = 1; i <= count; i++) stops.push(marks[m - 1] + (gap * i) / count);
+  }
+  return stops;
+}
+
+function wobble(d: string, unit: number, crisp: boolean): string[] {
+  const key = `${unit}|${crisp}|${d}`;
   const known = cache.get(key);
   if (known) return known;
   const out = Array.from({ length: FRAMES }, () => '');
@@ -42,11 +67,9 @@ function wobble(d: string, unit: number): string[] {
     if (!part.trim()) continue;
     const probe = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     probe.setAttribute('d', part);
-    const length = probe.getTotalLength();
-    const count = Math.max(2, Math.ceil(length / (STEP * unit)));
     const closed = /z\s*$/i.test(part);
-    for (let i = 0; i <= count; i++) {
-      const p = probe.getPointAtLength((length * i) / count);
+    stopsAlong(part, probe, unit, crisp).forEach((stop, i) => {
+      const p = probe.getPointAtLength(stop);
       const nx = p.x / unit / 34;
       const ny = p.y / unit / 34;
       FIELDS.forEach((field, f) => {
@@ -54,7 +77,7 @@ function wobble(d: string, unit: number): string[] {
         const y = p.y + field.y(nx, ny) * AMP * unit;
         out[f] += `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
       });
-    }
+    });
     if (closed) FIELDS.forEach((_, f) => (out[f] += 'Z'));
   }
   cache.set(key, out);
@@ -70,7 +93,7 @@ export function startBoil(root: ParentNode): () => void {
       const base = el.getAttribute('d') ?? '';
       // data-unit: how many local units make one drawing unit, for scaled groups.
       const unit = Number(el.closest<SVGElement>('[data-unit]')?.dataset.unit ?? 1);
-      return { el, base, frames: wobble(base, unit) };
+      return { el, base, frames: wobble(base, unit, el.classList.contains('crisp')) };
     }),
   }));
 
