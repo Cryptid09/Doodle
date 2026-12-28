@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import type { Prop } from './components/art/Camp';
+import { AmbientAudio } from './components/common/AmbientAudio';
 import { Loader } from './components/common/Loader';
 import PageTransition from './components/common/PageTransition';
 import { usePageTransition } from './hooks/usePageTransition';
@@ -131,6 +132,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <AmbientAudio />
       {loading && <Loader onDone={finishLoading} />}
       <PageTransition
         columnCount={6}
