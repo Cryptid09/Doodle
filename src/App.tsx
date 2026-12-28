@@ -1,59 +1,47 @@
-import { useEffect, useRef, useState } from 'react';
-import { Camp, type Prop } from './art/Camp';
-import { Backpack, JobCamp, NightCamp, StopArt } from './art/StopArt';
-import { ABOUT, JOBS, KIT, PROFILE, SMALLER, STOPS } from './content';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { MotionConfig } from 'motion/react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import type { Prop } from './components/art/Camp';
+import { AmbientAudio } from './components/common/AmbientAudio';
+import { Loader } from './components/common/Loader';
+import PageTransition from './components/common/PageTransition';
+import { usePageTransition } from './hooks/usePageTransition';
+import { Footer } from './components/layout/Footer';
+import { Header } from './components/layout/Header';
+import { PROFILE } from './data/content';
 import { startBoil } from './lib/boil';
+import { AboutPage } from './pages/AboutPage';
+import { HomePage } from './pages/HomePage';
 
 const LINES: Record<Prop, string> = {
-  akshat: 'Hi, that’s me.',
+  akshat: 'Meet Lord Akshat',
   work: 'See my work',
   kit: 'See my tools',
-  about: 'Read about me',
+  about: 'Read my lore',
   fire: 'Throw a log on',
   radio: 'Copy my email',
   lantern: 'Try the light',
   tent: 'Don’t open that',
 };
 
-const WIDE = '24 -20 1660 870';
-const NARROW = '640 130 740 720';
-
-function useClock() {
-  const read = () =>
-    new Intl.DateTimeFormat('en-US', { timeZone: PROFILE.timeZone, hour: 'numeric', minute: '2-digit' }).format(new Date());
-  const [time, setTime] = useState(read);
-  useEffect(() => {
-    const id = window.setInterval(() => setTime(read()), 10_000);
-    return () => window.clearInterval(id);
-  }, []);
-  return time;
+interface AppShellProps {
+  loading: boolean;
 }
 
-function useNarrow() {
-  const [narrow, setNarrow] = useState(() => window.matchMedia('(max-width: 760px)').matches);
-  useEffect(() => {
-    const query = window.matchMedia('(max-width: 760px)');
-    const update = () => setNarrow(query.matches);
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
-  return narrow;
-}
-
-export default function App() {
+function AppShell({ loading }: AppShellProps) {
   const root = useRef<HTMLDivElement>(null);
   const saidTimer = useRef(0);
+  const { pathname } = useLocation();
+  const { transitionTo } = usePageTransition();
   const [night, setNight] = useState(() => document.documentElement.dataset.light === 'night');
   const [tentOpen, setTentOpen] = useState(false);
   const [fed, setFed] = useState(0);
   const [copied, setCopied] = useState<'no' | 'yes' | 'failed'>('no');
   const [pointed, setPointed] = useState<Prop | null>(null);
   const [said, setSaid] = useState<string | null>(null);
-  const time = useClock();
-  const narrow = useNarrow();
 
-  // Opening the tent and changing the light swap paths, so the wobble restarts.
-  useEffect(() => startBoil(root.current!), [night, tentOpen, fed]);
+  // Restart SVG line wobble whenever scene paths swap or routes change.
+  useEffect(() => startBoil(root.current!), [night, tentOpen, fed, pathname]);
 
   useEffect(() => {
     if (night) document.documentElement.dataset.light = 'night';
@@ -90,8 +78,8 @@ export default function App() {
   };
 
   const use = (prop: Prop) => {
-    if (prop === 'work' || prop === 'kit' || prop === 'about') goTo(prop);
-    if (prop === 'akshat') goTo('about');
+    if (prop === 'work' || prop === 'kit') goTo(prop);
+    if (prop === 'akshat' || prop === 'about') transitionTo('/about');
     if (prop === 'radio') void copyEmail();
     if (prop === 'fire') {
       setFed((n) => n + 1);
@@ -110,144 +98,50 @@ export default function App() {
   const line = said ?? (pointed ? LINES[pointed] : 'Have a look around');
 
   return (
-    <div ref={root}>
-      <header className="bar">
-        <a className="bar-name" href="#top">{PROFILE.name}</a>
-        <p className="bar-place">{PROFILE.place}, {time}</p>
-        <nav aria-label="Main">
-          <a href="#experience">Experience</a>
-          <a href="#work">Field log</a>
-          <a href="#kit">Kit</a>
-          <a href="#about">About</a>
-          <a href="#contact">Contact</a>
-          <a className="bar-resume" href={PROFILE.resume} target="_blank" rel="noreferrer">Resume</a>
-        </nav>
-      </header>
+    <div ref={root} className={loading ? 'is-loading' : undefined}>
+      <Header />
 
-      <main>
-        <section className="hero" id="top">
-          <div className="hero-copy">
-            <h1>{PROFILE.headline}</h1>
-            <p>{PROFILE.intro}</p>
-            <nav className="hero-links" aria-label="Sections">
-              <a className="link" href="#experience">Experience</a>
-              <a className="link" href="#work">Field log</a>
-              <a className="link" href="#kit">Kit</a>
-              <a className="link" href="#about">About</a>
-              <a className="link" href="#contact">Contact</a>
-            </nav>
-          </div>
-          <Camp
-            viewBox={narrow ? NARROW : WIDE}
-            night={night}
-            tentOpen={tentOpen}
-            fed={fed}
-            sent={copied === 'yes'}
-            line={line}
-            onPoint={setPointed}
-            onUse={use}
-          />
-        </section>
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <HomePage
+              night={night}
+              tentOpen={tentOpen}
+              fed={fed}
+              sent={copied === 'yes'}
+              line={line}
+              onPoint={setPointed}
+              onUse={use}
+            />
+          }
+        />
+        <Route path="/about" element={<AboutPage copied={copied} onCopyEmail={() => void copyEmail()} />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
 
-        <section className="experience" id="experience">
-          <h2>Where I’ve camped</h2>
-          <ol className="jobs">
-            {JOBS.map((job) => (
-              <li className="job" key={job.place}>
-                <p className="job-dates">{job.dates}</p>
-                <div className="job-marker"><JobCamp current={job.current} /></div>
-                <div className="job-copy">
-                  <h3>{job.place}</h3>
-                  <p className="job-title">{job.title}</p>
-                  {job.points.map((point) => <p key={point}>{point}</p>)}
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section className="log" id="work">
-          <h2>Field log</h2>
-          <ol className="stops">
-            {STOPS.map((stop) => (
-              <li className="stop" key={stop.title}>
-                <svg className="trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                  <path d="M0 0C0 55 100 45 100 100" />
-                </svg>
-                <div className="stop-picture"><StopArt kind={stop.art} /></div>
-                <div className="stop-copy">
-                  <h3>{stop.title}</h3>
-                  <p className="stop-context">{stop.context}</p>
-                  <p>{stop.body}</p>
-                  {stop.fact && (
-                    <p className="stop-fact"><strong>{stop.fact.figure}</strong> {stop.fact.label}</p>
-                  )}
-                  <p className="stop-stack">{stop.stack}</p>
-                  {stop.link && <a className="link" href={stop.link.href} target="_blank" rel="noreferrer">{stop.link.label}</a>}
-                </div>
-              </li>
-            ))}
-          </ol>
-
-          <h3 className="smaller-title">Shorter trips</h3>
-          <ul className="smaller">
-            {SMALLER.map((project) => (
-              <li key={project.title}>
-                <a className="link" href={project.href} target="_blank" rel="noreferrer">{project.title}</a>
-                <p>{project.body}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="kit" id="kit">
-          <Backpack />
-          <div>
-            <h2>What’s in the pack</h2>
-            <dl>
-              {KIT.map((group) => (
-                <div key={group.label}>
-                  <dt>{group.label}</dt>
-                  <dd>{group.items}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
-
-        <section className="about" id="about">
-          <div className="about-copy">
-            <h2>Back at base</h2>
-            {ABOUT.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-          </div>
-          <div className="about-hacks">
-            <h3>Hackathons and competitions</h3>
-            <ul>
-              {ABOUT.hackathons.map((hack) => (
-                <li key={hack.name}>
-                  <span className="hack-when">{hack.when}</span>
-                  <span><b>{hack.name}</b><br />{hack.what}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      </main>
-
-      <footer className="contact" id="contact">
-        <h2>Got a problem in the field?</h2>
-        <p className="contact-mail"><a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a></p>
-        <div className="contact-links">
-          <button type="button" onClick={() => void copyEmail()}>
-            {copied === 'yes' ? 'Email copied' : copied === 'failed' ? 'Couldn’t copy' : 'Copy email'}
-          </button>
-          <a className="link" href={PROFILE.github} target="_blank" rel="noreferrer">GitHub</a>
-          <a className="link" href={PROFILE.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
-          <a className="link" href={PROFILE.resume} target="_blank" rel="noreferrer">Resume</a>
-        </div>
-        <NightCamp />
-      </footer>
+      <Footer copied={copied} onCopyEmail={() => void copyEmail()} />
       <p className="sr-only" role="status">{said}</p>
     </div>
+  );
+}
+
+export default function App() {
+  const [loading, setLoading] = useState(true);
+  const finishLoading = useCallback(() => setLoading(false), []);
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <AmbientAudio />
+      {loading && <Loader onDone={finishLoading} />}
+      <PageTransition
+        columnCount={6}
+        accentColor="var(--card)"
+        bgColor="var(--paper)"
+        textColor="var(--ink)"
+      >
+        <AppShell loading={loading} />
+      </PageTransition>
+    </MotionConfig>
   );
 }

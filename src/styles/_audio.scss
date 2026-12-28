@@ -1,0 +1,71 @@
+/* Subtle hand-drawn floating audio control */
+.audio-toggle {
+  position: fixed;
+  right: clamp(14px, 2.2vw, 24px);
+  bottom: clamp(14px, 2.2vw, 24px);
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px 8px 11px;
+  border: 2.5px solid var(--ink);
+  border-radius: 14px 11px 15px 10px / 11px 15px 10px 14px;
+  background: var(--card);
+  color: var(--ink);
+  font: 650 14px/1 'Karla Variable', system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--ink) 18%, transparent);
+  transition: transform .14s ease, background-color .25s ease;
+
+  &:hover {
+    transform: rotate(-2deg) scale(1.04);
+  }
+  &:active {
+    transform: scale(.96);
+  }
+
+  &.is-playing {
+    background: var(--sun);
+    color: #16201b;
+  }
+}
+
+.audio-icon {
+  width: 18px;
+  height: 18px;
+  display: block;
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .audio-toggle.is-playing .wave {
+    transform-origin: 14px 12px;
+    animation: audio-pulse 1.1s ease-in-out infinite alternate;
+  }
+  .audio-toggle.is-playing .w2 {
+    animation-delay: .22s;
+  }
+  .audio-toggle.is-waiting {
+    animation: audio-nudge 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes audio-pulse {
+  from { opacity: .45; transform: scale(.92); }
+  to { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes audio-nudge {
+  0%, 78%, 100% { transform: none; }
+  85% { transform: rotate(-3deg) scale(1.05); }
+  92% { transform: rotate(2deg) scale(1.03); }
+}
+
+@media (max-width: 760px) {
+  .audio-toggle {
+    padding: 8px 11px;
+  }
+  .audio-text {
+    display: none;
+  }
+}

@@ -1,4 +1,4 @@
-import photo from '../assets/akshat.webp';
+import photo from '../../assets/images/akshat.webp';
 import { Ink } from './Ink';
 
 /**
