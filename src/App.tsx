@@ -29,10 +29,13 @@ function useClock() {
   return time;
 }
 
+/** Phones, upright or on their side. Matches the media queries in index.scss. */
+const PHONE = '(max-width: 760px), (max-height: 500px) and (orientation: landscape)';
+
 function useNarrow() {
-  const [narrow, setNarrow] = useState(() => window.matchMedia('(max-width: 760px)').matches);
+  const [narrow, setNarrow] = useState(() => window.matchMedia(PHONE).matches);
   useEffect(() => {
-    const query = window.matchMedia('(max-width: 760px)');
+    const query = window.matchMedia(PHONE);
     const update = () => setNarrow(query.matches);
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
@@ -49,6 +52,8 @@ export default function App() {
   const [copied, setCopied] = useState<'no' | 'yes' | 'failed'>('no');
   const [pointed, setPointed] = useState<Prop | null>(null);
   const [said, setSaid] = useState<string | null>(null);
+  const [menu, setMenu] = useState(false);
+  const bar = useRef<HTMLElement>(null);
   const time = useClock();
   const narrow = useNarrow();
 
@@ -65,6 +70,25 @@ export default function App() {
       // Storage can be blocked. The light still works for this visit.
     }
   }, [night]);
+
+  // The phone menu closes on Escape or a tap anywhere else.
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setMenu(false);
+      bar.current?.querySelector<HTMLElement>('.bar-menu')?.focus();
+    };
+    const onTap = (e: PointerEvent) => {
+      if (!bar.current?.contains(e.target as Node)) setMenu(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onTap);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onTap);
+    };
+  }, [menu]);
 
   const say = (line: string) => {
     window.clearTimeout(saidTimer.current);
@@ -111,15 +135,20 @@ export default function App() {
 
   return (
     <div ref={root}>
-      <header className="bar">
+      <header className="bar" ref={bar}>
         <a className="bar-name" href="#top">{PROFILE.name}</a>
         <p className="bar-place">{PROFILE.place}, {time}</p>
         <nav aria-label="Main">
-          <a href="#experience">Experience</a>
-          <a href="#work">Field log</a>
-          <a href="#kit">Kit</a>
-          <a href="#about">About</a>
-          <a href="#contact">Contact</a>
+          <button type="button" className="bar-menu" aria-expanded={menu} aria-controls="bar-links" onClick={() => setMenu(!menu)}>
+            {menu ? 'Close' : 'Menu'}
+          </button>
+          <div className={`bar-links ${menu ? 'is-open' : ''}`} id="bar-links" onClick={() => setMenu(false)}>
+            <a href="#experience">Experience</a>
+            <a href="#work">Field log</a>
+            <a href="#kit">Kit</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+          </div>
           <a className="bar-resume" href={PROFILE.resume} target="_blank" rel="noreferrer">Resume</a>
         </nav>
       </header>
@@ -129,13 +158,6 @@ export default function App() {
           <div className="hero-copy">
             <h1>{PROFILE.headline}</h1>
             <p>{PROFILE.intro}</p>
-            <nav className="hero-links" aria-label="Sections">
-              <a className="link" href="#experience">Experience</a>
-              <a className="link" href="#work">Field log</a>
-              <a className="link" href="#kit">Kit</a>
-              <a className="link" href="#about">About</a>
-              <a className="link" href="#contact">Contact</a>
-            </nav>
           </div>
           <Camp
             viewBox={narrow ? NARROW : WIDE}

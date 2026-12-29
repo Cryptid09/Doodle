@@ -59,7 +59,7 @@ a { color: inherit; }
   text-decoration: underline 2px var(--sun);
   text-underline-offset: 5px;
   transition: text-decoration-thickness .12s;
-  &:hover { text-decoration-thickness: 5px; }
+  @media (hover: hover) { &:hover { text-decoration-thickness: 5px; } }
 }
 
 :focus-visible {
@@ -99,12 +99,15 @@ a { color: inherit; }
   white-space: nowrap;
 
   a { text-decoration: none; }
-  nav { display: flex; align-items: center; gap: clamp(14px, 2vw, 28px); margin-left: auto; }
+  nav, .bar-links { display: flex; align-items: center; gap: clamp(14px, 2vw, 28px); }
+  nav { margin-left: auto; }
   nav a:not(.bar-resume):hover { text-decoration: underline 3px var(--sun); text-underline-offset: 6px; }
 }
 
 .bar-name { font: 900 25px/1 var(--display); }
 .bar-place { color: var(--soft); }
+
+.bar-menu { display: none; }
 
 .bar-resume, .contact button {
   padding: 6px 16px 7px;
@@ -115,7 +118,7 @@ a { color: inherit; }
   font: 650 16px/1.4 'Karla Variable', system-ui, sans-serif;
   cursor: pointer;
   transition: transform .12s;
-  &:hover { transform: rotate(-2deg) scale(1.04); }
+  @media (hover: hover) { &:hover { transform: rotate(-2deg) scale(1.04); } }
   &:active { transform: scale(.97); }
 }
 
@@ -145,8 +148,6 @@ a { color: inherit; }
   }
 }
 
-.hero-links { display: none; }
-
 .camp {
   position: absolute;
   inset: 0;
@@ -173,11 +174,6 @@ a { color: inherit; }
 
 .plank { transition: transform .16s; }
 .plank-text { font: 900 32px/1 var(--display); fill: var(--ink); }
-.prop:is(:hover, :focus-visible) .plank {
-  transform: rotate(-3deg) scale(1.05);
-  .ink { fill: var(--sun); }
-  .plank-text { fill: #16201b; }
-}
 
 .crate-text {
   font: 900 52px/1 var(--display);
@@ -186,9 +182,6 @@ a { color: inherit; }
 }
 
 #prop-lantern > g, #prop-radio > g, .stand { transition: transform .18s; transform-box: fill-box; transform-origin: 50% 100%; }
-#prop-lantern:is(:hover, :focus-visible) > g { transform: rotate(7deg); }
-#prop-radio:is(:hover, :focus-visible) > g { transform: rotate(-3deg) scale(1.04); }
-#prop-tent:is(:hover, :focus-visible) .stand { transform: scale(1.02, .985); }
 
 .waves > .ink { opacity: 0; }
 
@@ -198,9 +191,21 @@ a { color: inherit; }
 /* The drawing and the portrait share one outline, so they swap in place. */
 .akshat-photo { opacity: 0; transition: opacity .16s; pointer-events: none; }
 .akshat-drawn { transition: opacity .16s; }
-#prop-akshat:is(:hover, :focus-visible) {
-  .akshat-photo { opacity: 1; }
-  .akshat-drawn { opacity: 0; }
+
+/* Touch screens keep a tapped item "hovered", so these are for mice and keyboards only. */
+@media (hover: hover) {
+  .prop:is(:hover, :focus-visible) .plank {
+    transform: rotate(-3deg) scale(1.05);
+    .ink { fill: var(--sun); }
+    .plank-text { fill: #16201b; }
+  }
+  #prop-lantern:is(:hover, :focus-visible) > g { transform: rotate(7deg); }
+  #prop-radio:is(:hover, :focus-visible) > g { transform: rotate(-3deg) scale(1.04); }
+  #prop-tent:is(:hover, :focus-visible) .stand { transform: scale(1.02, .985); }
+  #prop-akshat:is(:hover, :focus-visible) {
+    .akshat-photo { opacity: 1; }
+    .akshat-drawn { opacity: 0; }
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -384,14 +389,34 @@ a { color: inherit; }
 @media (max-width: 760px) {
   body { font-size: 17px; }
   .bar { height: 58px; gap: 14px; }
-  .bar nav a:not(.bar-resume) { display: none; }
+  .bar nav { gap: 10px; }
+  .bar-menu {
+    display: block;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 650 16px/1 'Karla Variable', system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .bar .bar-links {
+    display: none;
+    position: absolute;
+    inset: 100% 0 auto;
+    padding: 4px var(--gutter) 18px;
+    background: var(--paper);
+    border-bottom: 2.5px solid var(--ink);
+    &.is-open { display: block; }
+    a { display: block; padding: 11px 0; border-top: 2px solid var(--rule); font: 900 28px/1 var(--display); }
+    a:first-child { border-top: 0; }
+  }
   .hero { display: flex; flex-direction: column; height: auto; min-height: calc(100svh - 58px); max-height: none; }
   .hero-copy { width: auto; padding: 14px var(--gutter) 0; h1 { font-size: clamp(46px, 14vw, 76px); } }
-  .hero-links { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 14px; pointer-events: auto; a { padding: 8px 0; } }
   .camp { position: static; flex: 1 1 auto; height: auto; min-height: 96vw; margin-top: 12px; }
-  .job { grid-template-columns: 84px 1fr; gap: 0 18px; }
-  .job-marker { grid-row: 1 / span 2; &::after { top: 70px; } }
-  .job-camp { width: 84px; }
+  .job { grid-template-columns: 60px 1fr; gap: 0 14px; }
+  .job-marker { grid-row: 1 / span 2; &::after { top: 54px; } }
+  .job-camp { width: 60px; }
   .job-dates { grid-column: 2; padding: 0; }
   .job-copy { grid-column: 2; }
   .stop, .kit, .about, .smaller { grid-template-columns: 1fr; }
@@ -403,4 +428,32 @@ a { color: inherit; }
   .smaller { gap: 22px; }
   .backpack { max-width: 240px; }
   .kit dl > div { grid-template-columns: 1fr; gap: 2px; }
+}
+
+/* Phones on their side: words on the left, the camp on the right, all on one screen. */
+@media (max-height: 500px) and (orientation: landscape) {
+  html { scroll-padding-top: 56px; }
+  .bar { height: 56px; }
+  .hero { display: grid; grid-template-columns: 1fr 1fr; height: calc(100svh - 56px); min-height: 250px; }
+  .hero-copy { width: auto; padding: 8px 0 0 var(--gutter); h1 { font-size: clamp(34px, 13svh, 56px); } p { font-size: 16px; } }
+  .camp { position: static; min-height: 0; height: 100%; margin: 0; }
+  /* These would run behind the words or get cut off by the edge. */
+  .far, .day-only { display: none; }
+}
+
+/* The phone view is cropped around Akshat. Don't leave buttons outside the frame. */
+@media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
+  .signpost, #prop-radio { display: none; }
+}
+
+/* Finger-sized targets */
+@media (pointer: coarse) {
+  .bar-name { padding: 10px 0; }
+  .bar-links a { padding-block: 11px; }
+  .bar-resume, .contact button { min-height: 44px; padding-block: 8px; }
+  .stop-copy > .link, .smaller .link, .contact-links .link { display: inline-block; padding: 9px 0; }
+  .stop-copy > .link { margin-top: 8px; }
+  .smaller p { margin-top: 0; }
+  .contact-links { gap: 10px 28px; }
+  .contact-mail a { display: inline-block; padding: 8px 0; }
 }

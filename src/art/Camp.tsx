@@ -111,7 +111,7 @@ export function Camp({ viewBox, night, tentOpen, fed, sent, line, onPoint, onUse
       </g>
 
       {/* Signpost */}
-      <g className="pitch" style={{ animationDelay: '.12s' }}>
+      <g className="pitch signpost" style={{ animationDelay: '.12s' }}>
         <Ink w={5} fill="paper" d="M222 512L244 508L250 782L224 784Z" aria-hidden="true" />
         <Ink w={2.4} d="M232 530L234 560M240 690L241 750M232 700L233 730" aria-hidden="true" />
         {item('work', 'Go to field log', (
@@ -197,7 +197,7 @@ export function Camp({ viewBox, night, tentOpen, fed, sent, line, onPoint, onUse
       <g className="pitch" style={{ animationDelay: '.34s' }}>
         {item('lantern', night ? 'Switch to day' : 'Switch to night', (
           <g>
-            <rect x="1184" y="430" width="84" height="130" fill="transparent" />
+            <rect x="1172" y="430" width="110" height="130" fill="transparent" />
             <Ink w={4} d="M1202 482C1196 430 1258 430 1252 482" />
             <Ink w={4.5} fill="paper" d="M1210 482L1244 482L1252 496L1202 496Z" />
             <Ink w={4.5} fill={night ? 'sun' : 'paper'} d="M1206 496C1200 512 1200 528 1208 540L1246 540C1254 528 1254 512 1248 496Z" />

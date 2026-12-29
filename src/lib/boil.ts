@@ -6,6 +6,8 @@ const FRAMES = 3;
 const FRAME_MS = 150;
 const STEP = 4.5;
 const AMP = 1.5;
+/** Crisp strokes get finer steps. Phones draw them small, so they need fewer. */
+const CRISP_STEP = window.matchMedia('(max-width: 760px)').matches ? STEP / 1.5 : STEP / 3;
 
 type Noise = (x: number, y: number) => number;
 
@@ -35,7 +37,7 @@ const cache = new Map<string, string[]>();
 /** Distances along a stroke to sample. Crisp strokes also hit every authored point, so tips stay sharp. */
 function stopsAlong(part: string, probe: SVGPathElement, unit: number, crisp: boolean): number[] {
   const length = probe.getTotalLength();
-  const step = (crisp ? STEP / 3 : STEP) * unit;
+  const step = (crisp ? CRISP_STEP : STEP) * unit;
   const marks = [0, length];
   if (crisp) {
     const prefix = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -84,50 +86,73 @@ function wobble(d: string, unit: number, crisp: boolean): string[] {
   return out;
 }
 
+interface Stroke {
+  el: SVGPathElement;
+  base: string;
+  frames: string[];
+}
+
+interface Drawing {
+  svg: SVGSVGElement;
+  visible: boolean;
+  /** Empty until the drawing is close to the screen, so loading stays quick. */
+  strokes?: Stroke[];
+}
+
+function prepare(svg: SVGSVGElement): Stroke[] {
+  return [...svg.querySelectorAll<SVGPathElement>('path.ink')].map((el) => {
+    const base = el.getAttribute('d') ?? '';
+    // data-unit: how many local units make one drawing unit, for scaled groups.
+    const unit = Number(el.closest<SVGElement>('[data-unit]')?.dataset.unit ?? 1);
+    return { el, base, frames: wobble(base, unit, el.classList.contains('crisp')) };
+  });
+}
+
 export function startBoil(root: ParentNode): () => void {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const drawings = [...root.querySelectorAll<SVGSVGElement>('svg.drawing')].map((svg) => ({
-    svg,
-    visible: false,
-    paths: [...svg.querySelectorAll<SVGPathElement>('path.ink')].map((el) => {
-      const base = el.getAttribute('d') ?? '';
-      // data-unit: how many local units make one drawing unit, for scaled groups.
-      const unit = Number(el.closest<SVGElement>('[data-unit]')?.dataset.unit ?? 1);
-      return { el, base, frames: wobble(base, unit, el.classList.contains('crisp')) };
-    }),
-  }));
+  const drawings: Drawing[] = [...root.querySelectorAll<SVGSVGElement>('svg.drawing')].map((svg) => ({ svg, visible: false }));
 
-  const show = (paths: (typeof drawings)[number]['paths'], frame: number) => {
-    for (const { el, frames } of paths) el.setAttribute('d', frames[frame]);
+  const show = (drawing: Drawing, frame: number) => {
+    drawing.strokes ??= prepare(drawing.svg);
+    for (const { el, frames } of drawing.strokes) el.setAttribute('d', frames[frame]);
   };
-  drawings.forEach((d) => show(d.paths, 0));
 
-  // React may already have given a path a new shape. Only undo our own frames.
-  const restore = () => {
-    for (const { el, base, frames } of drawings.flatMap((d) => d.paths)) {
-      if (frames.includes(el.getAttribute('d') ?? '')) el.setAttribute('d', base);
+  // On a restart the shapes are cached, so redraw what's on screen without a flash.
+  if (cache.size) {
+    for (const drawing of drawings) {
+      const box = drawing.svg.getBoundingClientRect();
+      if (box.bottom > 0 && box.top < window.innerHeight) show(drawing, 0);
     }
-  };
-  if (reduced) return restore;
+  }
 
-  const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      const drawing = drawings.find((d) => d.svg === entry.target);
-      if (drawing) drawing.visible = entry.isIntersecting;
-    }
-  });
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const drawing = drawings.find((d) => d.svg === entry.target);
+        if (!drawing) continue;
+        drawing.visible = entry.isIntersecting;
+        if (drawing.visible && !drawing.strokes) show(drawing, 0);
+      }
+    },
+    { rootMargin: '200px 0px' },
+  );
   drawings.forEach((d) => observer.observe(d.svg));
 
   let frame = 0;
-  const timer = window.setInterval(() => {
-    if (document.hidden) return;
-    frame = (frame + 1) % FRAMES;
-    for (const d of drawings) if (d.visible) show(d.paths, frame);
-  }, FRAME_MS);
+  const timer = reduced
+    ? 0
+    : window.setInterval(() => {
+        if (document.hidden) return;
+        frame = (frame + 1) % FRAMES;
+        for (const d of drawings) if (d.visible) show(d, frame);
+      }, FRAME_MS);
 
   return () => {
     window.clearInterval(timer);
     observer.disconnect();
-    restore();
+    // React may already have given a path a new shape. Only undo our own frames.
+    for (const { el, base, frames } of drawings.flatMap((d) => d.strokes ?? [])) {
+      if (frames.includes(el.getAttribute('d') ?? '')) el.setAttribute('d', base);
+    }
   };
 }

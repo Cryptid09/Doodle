@@ -5,6 +5,9 @@ import { Ink } from './Ink';
  * Drawn over the proportions of the portrait (1024 x 1536), so the drawing and
  * the photo line up when one swaps for the other. The head is enlarged.
  */
+/** The photo only appears on hover, so touch screens never download it. */
+const CAN_HOVER = window.matchMedia('(hover: hover)').matches;
+
 export function Akshat() {
   return (
     <g transform="translate(800 172) scale(.4)" data-unit="2.5">
@@ -76,7 +79,7 @@ export function Akshat() {
           <Ink w={5.5} className="crisp" d="M394 382C384 376 374 376 363 380C362 372 356 366 347 364M363 380C359 392 361 406 364 418M391 398C382 392 373 394 367 403M309 346C313 352 314 358 313 366M329 344C333 350 334 356 333 363" />
         </g>
       </g>
-      <image className="akshat-photo" href={photo} width="1024" height="1536" />
+      {CAN_HOVER && <image className="akshat-photo" href={photo} width="1024" height="1536" />}
     </g>
   );
 }
