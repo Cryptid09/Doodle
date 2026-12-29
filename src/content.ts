@@ -18,6 +18,7 @@ export interface Job {
   place: string;
   dates: string;
   points: string[];
+  stack?: string;
   /** Current roles get the lit camp. */
   current?: boolean;
 }
@@ -28,9 +29,10 @@ export const JOBS: Job[] = [
     place: 'Oppex',
     dates: 'Aug 2026 to present',
     points: [
-      'Oppex is an incident management and on-call platform. I built the health checks for its public status page, covering sign-in, the mobile app, notifications and incoming alerts.',
-      'I also built the tools that let AI assistants manage on-call schedules, services and escalation policies. Risky changes need a person to confirm them first.',
+      'I work on the backend of an incident management platform, building REST APIs and monitoring with Java and Quarkus on AWS.',
+      'I also build tools that connect AI assistants to the product through the Model Context Protocol (MCP), and write automated tests for what I ship.',
     ],
+    stack: 'Java, Quarkus, PostgreSQL, MCP, AWS, JUnit, Mockito',
     current: true,
   },
   {

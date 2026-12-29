@@ -160,6 +160,7 @@ export default function App() {
                   <h3>{job.place}</h3>
                   <p className="job-title">{job.title}</p>
                   {job.points.map((point) => <p key={point}>{point}</p>)}
+                  {job.stack && <p className="stop-stack">{job.stack}</p>}
                 </div>
               </li>
             ))}
